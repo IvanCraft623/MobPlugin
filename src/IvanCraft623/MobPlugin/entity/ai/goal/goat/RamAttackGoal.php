@@ -67,7 +67,7 @@ final class RamAttackGoal extends Goal{
 	private const WAIT_TICKS = 20; //ticks it stands facing the target before it charges
 	private const KNOCK_TICKS = 2; //ticks after the charge in which it still rams the target
 
-	private int $nextTick = 0; //server tick before which it won't start
+	private int $nextTick = 0; //mob tick before which it won't start
 
 	private RamAttackPhase $phase = RamAttackPhase::DONE;
 
@@ -107,12 +107,12 @@ final class RamAttackGoal extends Goal{
 
 	public function canUse() : bool{
 		$target = $this->goat->getTargetEntity();
-		if (!$target instanceof Living || !$this->goat->canAttack($target) || $this->goat->getServer()->getTick() < $this->nextTick) {
+		if (!$target instanceof Living || !$this->goat->canAttack($target) || $this->goat->ticksLived < $this->nextTick) {
 			return false;
 		}
 
 		if (!$this->findAttackPosition($target)) {
-			$this->nextTick = $this->goat->getServer()->getTick() + $this->adjustedTickDelay(self::RETRY_TICKS);
+			$this->nextTick = $this->goat->ticksLived + $this->adjustedTickDelay(self::RETRY_TICKS);
 
 			return false;
 		}
@@ -148,7 +148,7 @@ final class RamAttackGoal extends Goal{
 		if ($this->charged) {
 			$this->charged = false;
 			$variant = $this->goat->getVariant();
-			$this->nextTick = $this->goat->getServer()->getTick() +
+			$this->nextTick = $this->goat->ticksLived +
 				$this->goat->getRandom()->nextRange($variant->getMinRamCooldown(), $variant->getMaxRamCooldown());
 		}
 	}
@@ -264,7 +264,7 @@ final class RamAttackGoal extends Goal{
 
 	private function giveUp() : void{
 		$this->phase = RamAttackPhase::DONE;
-		$this->nextTick = $this->goat->getServer()->getTick() + $this->adjustedTickDelay(self::RETRY_TICKS);
+		$this->nextTick = $this->goat->ticksLived + $this->adjustedTickDelay(self::RETRY_TICKS);
 	}
 
 	/**

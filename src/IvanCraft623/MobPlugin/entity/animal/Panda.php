@@ -114,7 +114,7 @@ class Panda extends Animal implements NeutralMob, Genetic, ItemCarrier, ItemPick
 
 	private bool $layingDown = false;
 
-	private int $snackCooldownEndTick = 0; //server tick before which it won't look for or sit with a snack
+	private int $snackCooldownEndTick = 0; //mob tick before which it won't look for or sit with a snack
 
 	private PickupItemsGoal $pickupItemsGoal;
 
@@ -413,14 +413,14 @@ class Panda extends Animal implements NeutralMob, Genetic, ItemCarrier, ItemPick
 	 * Whether it is in a state to go for a snack or sit down with one.
 	 */
 	public function canSnack() : bool{
-		return !$this->isBaby() && !$this->isInWater() && $this->isIdle() && $this->getServer()->getTick() >= $this->snackCooldownEndTick;
+		return !$this->isBaby() && !$this->isInWater() && $this->isIdle() && $this->ticksLived >= $this->snackCooldownEndTick;
 	}
 
 	/**
 	 * @param int $ticks that it won't snack for
 	 */
 	public function startSnackCooldown(int $ticks) : void{
-		$this->snackCooldownEndTick = $this->getServer()->getTick() + $ticks;
+		$this->snackCooldownEndTick = $this->ticksLived + $ticks;
 	}
 
 	protected function onFirstUpdate(int $currentTick) : void{

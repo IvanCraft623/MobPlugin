@@ -160,7 +160,7 @@ class RangedBowAttackGoal extends Goal {
 		$this->entity->getLookControl()->setLookAt($target, 30, 30);
 
 		if ($this->startActionTick > -1) {
-			$useTicks = $this->entity->getWorld()->getServer()->getTick() - $this->startActionTick;
+			$useTicks = $this->entity->ticksLived - $this->startActionTick;
 
 			if (!$canSeeTarget && $this->targetVisibilityTicks <= -60) {
 				$this->startActionTick = -1;
@@ -173,7 +173,7 @@ class RangedBowAttackGoal extends Goal {
 				}
 			}
 		} elseif (--$this->attackCooldown <= 0 && $this->targetVisibilityTicks >= -60) {
-			$this->startActionTick = $this->entity->getWorld()->getServer()->getTick();
+			$this->startActionTick = $this->entity->ticksLived;
 		}
 	}
 

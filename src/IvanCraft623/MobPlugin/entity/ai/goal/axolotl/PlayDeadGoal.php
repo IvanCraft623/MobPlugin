@@ -72,7 +72,7 @@ class PlayDeadGoal extends Goal{
 	}
 
 	public function canContinueToUse() : bool{
-		return $this->mob->getServer()->getTick() < $this->endTick;
+		return $this->mob->ticksLived < $this->endTick;
 	}
 
 	public function isInterruptable() : bool{
@@ -80,7 +80,7 @@ class PlayDeadGoal extends Goal{
 	}
 
 	public function start() : void{
-		$this->endTick = $this->mob->getServer()->getTick() + self::DURATION_TICKS;
+		$this->endTick = $this->mob->ticksLived + self::DURATION_TICKS;
 		$this->mob->getNavigation()->stop();
 		$this->mob->getEffects()->add(new EffectInstance(VanillaEffects::REGENERATION(), self::DURATION_TICKS));
 		$this->mob->getNetworkProperties()->setGenericFlag(EntityMetadataFlags::PLAYING_DEAD, true);

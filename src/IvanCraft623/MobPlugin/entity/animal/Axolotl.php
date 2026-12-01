@@ -95,7 +95,7 @@ class Axolotl extends Animal implements Bucketable{
 
 	protected AxolotlVariant $variant;
 
-	private int $huntingCooldownEndTick = 0;
+	private int $huntingCooldownEndTick = 0; //mob tick before which it won't hunt
 
 	protected function getInitialSizeInfo() : EntitySizeInfo{
 		return new EntitySizeInfo(VanillaEntitySizes::AXOLOTL_HEIGHT, VanillaEntitySizes::AXOLOTL_WIDTH);
@@ -197,11 +197,11 @@ class Axolotl extends Animal implements Bucketable{
 	}
 
 	public function isHuntingOnCooldown() : bool{
-		return $this->getServer()->getTick() < $this->huntingCooldownEndTick;
+		return $this->ticksLived < $this->huntingCooldownEndTick;
 	}
 
 	public function startHuntingCooldown() : void{
-		$this->huntingCooldownEndTick = $this->getServer()->getTick() + self::HUNTING_COOLDOWN_TICKS;
+		$this->huntingCooldownEndTick = $this->ticksLived + self::HUNTING_COOLDOWN_TICKS;
 	}
 
 	public function getVariant() : AxolotlVariant{

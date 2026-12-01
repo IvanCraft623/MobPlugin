@@ -52,7 +52,7 @@ final class JumpToBlockGoal extends Goal{
 	private const MIN_AIRBORNE_TICKS = 2; //ticks after the leap before landing counts
 	private const AIRBORNE_TIMEOUT_TICKS = 100; //ticks after which the leap is over, landed or not
 
-	private int $nextTick = 0; //server tick before which it won't start
+	private int $nextTick = 0; //mob tick before which it won't start
 
 	private JumpToBlockPhase $phase = JumpToBlockPhase::DONE;
 
@@ -90,7 +90,7 @@ final class JumpToBlockGoal extends Goal{
 	}
 
 	public function canUse() : bool{
-		return $this->goat->getServer()->getTick() >= $this->nextTick && $this->goat->isOnGround() && !$this->goat->isInWater();
+		return $this->goat->ticksLived >= $this->nextTick && $this->goat->isOnGround() && !$this->goat->isInWater();
 	}
 
 	public function canContinueToUse() : bool{
@@ -125,7 +125,7 @@ final class JumpToBlockGoal extends Goal{
 		$this->phase = JumpToBlockPhase::DONE;
 		$this->goat->setLeaping(false);
 		//Every attempt costs the cooldown, whether it found something to leap to or not
-		$this->nextTick = $this->goat->getServer()->getTick() + $this->goat->getRandom()->nextRange($this->minCooldown, $this->maxCooldown);
+		$this->nextTick = $this->goat->ticksLived + $this->goat->getRandom()->nextRange($this->minCooldown, $this->maxCooldown);
 	}
 
 	public function tick() : void{

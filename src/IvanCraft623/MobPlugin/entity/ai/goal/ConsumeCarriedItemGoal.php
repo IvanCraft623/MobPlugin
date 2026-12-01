@@ -42,7 +42,7 @@ class ConsumeCarriedItemGoal extends Goal{
 	/** What it does with the leftover: takes it in its hand, or drops it if the hand is not free. */
 	public const RESIDUE_HOLD = 2;
 
-	private ?int $holdingSince = null; //server tick at which it started holding the item
+	private ?int $holdingSince = null; //mob tick at which it started holding the item
 
 	private int $consumingTicks = 0;
 
@@ -67,7 +67,7 @@ class ConsumeCarriedItemGoal extends Goal{
 			return false;
 		}
 
-		$tick = $this->entity->getServer()->getTick();
+		$tick = $this->entity->ticksLived;
 		$this->holdingSince ??= $tick;
 
 		return $tick - $this->holdingSince >= $this->delayBeforeConsuming;
