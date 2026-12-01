@@ -216,6 +216,13 @@ final class RamAttackGoal extends Goal{
 			$this->charged = true;
 			$this->dropsHorn = $this->isHornSnappingBehind();
 			$this->enterPhase(RamAttackPhase::CHARGE);
+			$this->goat->getNavigation()->moveToXYZ(
+				$this->targetPosition->x,
+				$this->targetPosition->y,
+				$this->targetPosition->z,
+				$this->ramSpeedModifier,
+				0
+			);
 		}
 	}
 
@@ -224,13 +231,6 @@ final class RamAttackGoal extends Goal{
 	// =======================================================================
 
 	private function tickCharge(Living $target) : void{
-		$this->goat->getNavigation()->moveToXYZ(
-			$this->targetPosition->x,
-			$this->targetPosition->y,
-			$this->targetPosition->z,
-			$this->ramSpeedModifier,
-			0
-		);
 		if ($this->touchEntities($target)) {
 			$this->ram($target);
 			$this->phase = RamAttackPhase::DONE;
