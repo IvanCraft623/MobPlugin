@@ -26,8 +26,8 @@ namespace IvanCraft623\MobPlugin\spawning\event;
 use IvanCraft623\MobPlugin\MobPlugin;
 use IvanCraft623\MobPlugin\spawning\BiomeTagMap;
 use IvanCraft623\MobPlugin\spawning\parse\SpawnRulesParser;
+use IvanCraft623\MobPlugin\spawning\SpawnRuleRegistry;
 use PHPUnit\Framework\TestCase;
-use pocketmine\entity\Squid;
 use function array_merge;
 use function array_values;
 use function dirname;
@@ -59,16 +59,18 @@ final class SpawnEventsTest extends TestCase{
 	public function testEveryImplementedMobsEventIsHandled() : void{
 		$registry = new SpawnEventRegistry();
 		MobPlugin::registerSpawnEvents($registry);
-		$events = self::readEvents();
+
+		BiomeTagMap::setInstance(new BiomeTagMap([]));
+		$rules = new SpawnRuleRegistry();
+		$rules->registerVanilla(dirname(__DIR__, 4) . "/resources/bedrock/spawning/spawn_rules.json");
 
 		$unhandled = [];
-		$mobs = MobPlugin::ALL_ENTITIES;
-		$mobs[] = Squid::class;
-		foreach($mobs as $mob){
-			$identifier = $mob::getNetworkTypeId();
-			foreach($events[$identifier] ?? [] as $event){
-				if(!$registry->isHandled($event)){
-					$unhandled[] = "$identifier sends $event";
+		foreach($rules->getAll() as $identifier => $mobRules){
+			foreach($mobRules->getGroups() as $group){
+				foreach($group->getEvents() as $event){
+					if(!$registry->isHandled($event)){
+						$unhandled[] = "$identifier sends $event";
+					}
 				}
 			}
 		}
