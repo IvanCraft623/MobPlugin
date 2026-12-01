@@ -23,10 +23,6 @@ declare(strict_types=1);
 
 namespace IvanCraft623\MobPlugin;
 
-use bStats\PocketmineMp\charts\DrilldownPie;
-use bStats\PocketmineMp\charts\SingleLineChart;
-use bStats\PocketmineMp\Metrics;
-
 use IvanCraft623\MobPlugin\bed\BedListener;
 use IvanCraft623\MobPlugin\block\ExtraBlockRegisterHelper;
 use IvanCraft623\MobPlugin\despawning\DespawnListener;
@@ -36,11 +32,11 @@ use IvanCraft623\MobPlugin\despawning\WorldDespawnPass;
 use IvanCraft623\MobPlugin\entity\aquatic\TropicalFish;
 use IvanCraft623\MobPlugin\entity\aquatic\TropicalFishPreset;
 use IvanCraft623\MobPlugin\entity\EntityRegistrar;
-use IvanCraft623\MobPlugin\entity\Mob;
 use IvanCraft623\MobPlugin\entity\monster\Drowned;
 use IvanCraft623\MobPlugin\item\ExtraItemRegisterHelper;
 use IvanCraft623\MobPlugin\loot\LootTableRegistry;
 use IvanCraft623\MobPlugin\memory\MemoryListener;
+use IvanCraft623\MobPlugin\metrics\MobMetrics;
 use IvanCraft623\MobPlugin\spawning\event\SpawnEventRegistry;
 use IvanCraft623\MobPlugin\spawning\event\TropicalFishPresetSpawnEventMap;
 use IvanCraft623\MobPlugin\spawning\event\VanillaSpawnEvents;
@@ -59,23 +55,14 @@ use Symfony\Component\Filesystem\Path;
 
 use xenialdan\apibossbar\API as BossBarAPI;
 
-use function count;
 use function mt_rand;
-use function strtolower;
 
 class MobPlugin extends PluginBase {
 	use SingletonTrait;
 
-	private const BSTATS_PLUGIN_ID = 32915;
-
 	private ?Random $random = null;
 
 	private ?SearchExecutor $pathSearchExecutor = null;
-
-	private int $totalEntitiesCount = 0;
-
-	/** @var array<string, array<string, int>> */
-	private array $entitiesStats = [];
 
 	public function onLoad() : void {
 		self::setInstance($this);
@@ -87,11 +74,11 @@ class MobPlugin extends PluginBase {
 
 		$this->registerSpawnRules();
 		$this->registerLootTables();
-		EntityRegistrar::init();
-		$this->registerMetrics();
 		$this->registerNaturalSpawning();
 		$this->registerNaturalDespawning();
 
+		MobMetrics::init();
+		EntityRegistrar::init();
 		ExtraBlockRegisterHelper::init();
 		ExtraItemRegisterHelper::init();
 
@@ -170,41 +157,5 @@ class MobPlugin extends PluginBase {
 
 	public function getPathSearchExecutor() : SearchExecutor{
 		return $this->pathSearchExecutor ??= new AsyncSearchExecutor($this->getServer()->getAsyncPool(), $this->getLogger());
-	}
-
-	public function trackEntity(Mob $mob) : void {
-		$this->totalEntitiesCount++;
-		$categoryName = SpawnRuleRegistry::getInstance()->get($mob::getNetworkTypeId())?->getCategoryId() ?? "unknown";
-		$mobName = strtolower($mob->getName());
-		$this->entitiesStats[$categoryName][$mobName] =
-			($this->entitiesStats[$categoryName][$mobName] ?? 0) + 1
-		;
-	}
-
-	public function untrackEntity(Mob $mob) : void {
-		$categoryName = SpawnRuleRegistry::getInstance()->get($mob::getNetworkTypeId())?->getCategoryId() ?? "unknown";
-		$mobName = strtolower($mob->getName());
-		if (isset($this->entitiesStats[$categoryName][$mobName])) {
-			$this->totalEntitiesCount--;
-			if (--$this->entitiesStats[$categoryName][$mobName] <= 0) {
-				unset($this->entitiesStats[$categoryName][$mobName]);
-			}
-
-			if (count($this->entitiesStats[$categoryName]) <= 0) {
-				unset($this->entitiesStats[$categoryName]);
-			}
-		}
-	}
-
-	private function registerMetrics() : void {
-		$metrics = new Metrics($this, self::BSTATS_PLUGIN_ID);
-
-		$metrics->addCustomChart(new SingleLineChart("mobs_alive", function() : int {
-			return $this->totalEntitiesCount;
-		}));
-
-		$metrics->addCustomChart(new DrilldownPie("mobs_alive_category", function() : array {
-			return $this->entitiesStats;
-		}));
 	}
 }
