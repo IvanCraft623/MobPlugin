@@ -23,17 +23,20 @@ declare(strict_types=1);
 
 namespace IvanCraft623\MobPlugin\bed;
 
-use Closure;
-use IvanCraft623\MobPlugin\entity\Sleepable;
+use IvanCraft623\MobPlugin\entity\SleepsWithOwner;
 use pocketmine\block\Bed;
 use pocketmine\block\Block;
 use pocketmine\entity\Entity;
 use pocketmine\event\Listener;
 use pocketmine\event\player\PlayerBedLeaveEvent;
+use pocketmine\event\world\WorldUnloadEvent;
 use pocketmine\player\Player;
 use pocketmine\utils\SingletonTrait;
 use pocketmine\world\Position;
 use pocketmine\world\World;
+use WeakMap;
+use WeakReference;
+use function count;
 
 /**
  * The pet that claims each bed to sleep with its owner.
@@ -42,37 +45,58 @@ final class BedListener implements Listener{
 	use SingletonTrait;
 
 	/**
-	 * @var array<int, array<int, array{Entity&Sleepable, Closure() : void}>>
-	 *      pet and what to do when its owner wakes, by world id and bed block hash
+	 * @var WeakMap<World, array<int, WeakReference<Entity&SleepsWithOwner>>>
+	 *      the pet by bed block hash; weak, so a claim never keeps a pet or a world alive
 	 */
-	private array $claims = [];
+	private WeakMap $claims;
+
+	private function __construct(){
+		$this->claims = new WeakMap();
+	}
 
 	/**
 	 * Gives the bed to the pet, unless another pet has it.
 	 *
-	 * @param Closure() : void $onWakeWithOwner called when the owner wakes up naturally
-	 *
 	 * @return bool whether the pet has the bed
 	 */
-	public function claim(Position $bed, Entity&Sleepable $pet, Closure $onWakeWithOwner) : bool{
-		$worldId = $bed->getWorld()->getId();
+	public function claim(Position $bed, Entity&SleepsWithOwner $pet) : bool{
+		$world = $bed->getWorld();
 		$hash = World::blockHash($bed->getFloorX(), $bed->getFloorY(), $bed->getFloorZ());
-		$claimant = $this->claims[$worldId][$hash][0] ?? null;
+		$claims = $this->claims[$world] ?? [];
+		$claimant = ($claims[$hash] ?? null)?->get();
 		if ($claimant !== null && $claimant !== $pet && !$claimant->isClosed()) {
 			return false;
 		}
 
-		$this->claims[$worldId][$hash] = [$pet, $onWakeWithOwner];
+		$claims[$hash] = WeakReference::create($pet);
+		$this->claims[$world] = $claims;
 
 		return true;
 	}
 
-	public function release(Position $bed, Entity&Sleepable $pet) : void{
-		$worldId = $bed->getWorld()->getId();
-		$hash = World::blockHash($bed->getFloorX(), $bed->getFloorY(), $bed->getFloorZ());
-		if (($this->claims[$worldId][$hash][0] ?? null) === $pet) {
-			unset($this->claims[$worldId][$hash]);
+	public function release(Position $bed, Entity&SleepsWithOwner $pet) : void{
+		$world = $bed->getWorld();
+		$claims = $this->claims[$world] ?? null;
+		if ($claims === null) {
+			return;
 		}
+
+		$hash = World::blockHash($bed->getFloorX(), $bed->getFloorY(), $bed->getFloorZ());
+		if (($claims[$hash] ?? null)?->get() === $pet) {
+			unset($claims[$hash]);
+			if (count($claims) === 0) {
+				unset($this->claims[$world]);
+			} else {
+				$this->claims[$world] = $claims;
+			}
+		}
+	}
+
+	/**
+	 * @priority MONITOR
+	 */
+	public function onWorldUnload(WorldUnloadEvent $event) : void{
+		unset($this->claims[$event->getWorld()]);
 	}
 
 	/**
@@ -80,12 +104,22 @@ final class BedListener implements Listener{
 	 */
 	public function onPlayerBedLeave(PlayerBedLeaveEvent $event) : void{
 		$bed = $event->getBed()->getPosition();
-		$worldId = $bed->getWorld()->getId();
+		$world = $bed->getWorld();
+		$claims = $this->claims[$world] ?? null;
+		if ($claims === null) {
+			return;
+		}
+
 		$hash = World::blockHash($bed->getFloorX(), $bed->getFloorY(), $bed->getFloorZ());
-		$claim = $this->claims[$worldId][$hash] ?? null;
-		unset($this->claims[$worldId][$hash]);
-		if ($claim !== null && !$claim[0]->isClosed() && self::isNaturalWake($event->getPlayer(), $event->getBed())) {
-			$claim[1]();
+		$pet = ($claims[$hash] ?? null)?->get();
+		unset($claims[$hash]);
+		if (count($claims) === 0) {
+			unset($this->claims[$world]);
+		} else {
+			$this->claims[$world] = $claims;
+		}
+		if ($pet !== null && !$pet->isClosed() && self::isNaturalWake($event->getPlayer(), $event->getBed())) {
+			$pet->onOwnerWakeUp();
 		}
 	}
 
