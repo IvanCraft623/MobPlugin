@@ -36,6 +36,8 @@ class HurtByTargetGoal extends TargetGoal {
 
 	public const ALERT_RANGE_Y = 10;
 
+	protected int $unseenMemoryTicks = 300;
+
 	public static function HURT_BY_TARGETING() : TargetingConditions{
 		return (new TargetingConditions())
 			->allowUnseeable()
@@ -132,7 +134,6 @@ class HurtByTargetGoal extends TargetGoal {
 
 		$this->entity->setTargetEntity($target);
 		$this->lastDamageTick = $hit->getTick();
-		$this->unseenMemoryTicks = 300;
 
 		if ($this->alertSameType) {
 			$this->alertOthers($target);
