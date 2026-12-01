@@ -223,6 +223,14 @@ final class PathRequesterTest extends NavigationTestCase{
 		self::assertFalse($this->executor->requests[1]->startAtNode);
 	}
 
+	public function testFirstRecomputeRunsAtLowTick() : void{
+		$cursor = $this->pathTo(30);
+
+		self::assertNotNull($this->requester->recompute($cursor, 0, static function() : void{
+		}));
+		self::assertFalse($this->requester->hasDelayedRecompute());
+	}
+
 	public function testRecomputeIsRateLimited() : void{
 		$cursor = $this->pathTo(30);
 		$this->requester->recompute($cursor, 100, static function() : void{
