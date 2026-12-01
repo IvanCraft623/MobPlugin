@@ -39,9 +39,9 @@ class NapGoal extends Goal {
 
 	private Sleepable $sleeper;
 
-	private int $nextNapTick; //server tick before which it won't nap
+	private int $nextNapTick; //mob tick before which it won't nap
 
-	private int $nextWakeCheckTick = 0; //server tick of the next look for mobs nearby
+	private int $nextWakeCheckTick = 0; //mob tick of the next look for mobs nearby
 
 	/**
 	 * @param int                    $minCooldown     ticks between waking and napping again, at least
@@ -62,18 +62,27 @@ class NapGoal extends Goal {
 	) {
 		$this->sleeper = $entity;
 		$this->setFlags(Goal::FLAG_MOVE, Goal::FLAG_LOOK, Goal::FLAG_JUMP);
-		$this->nextNapTick = $entity->getServer()->getTick() + $this->rollCooldown();
+		$this->nextNapTick = $entity->ticksLived + $this->rollCooldown();
 	}
 
 	public function canUse() : bool{
-		return $this->entity->getServer()->getTick() >= $this->nextNapTick &&
-			($this->canNap)() &&
-			!$this->isDisturbed();
+		$tick = $this->entity->ticksLived;
+		if ($tick < $this->nextNapTick || $tick < $this->nextWakeCheckTick || !($this->canNap)()) {
+			return false;
+		}
+
+		if ($this->isDisturbed()) {
+			$this->nextWakeCheckTick = $tick + self::WAKE_CHECK_INTERVAL;
+
+			return false;
+		}
+
+		return true;
 	}
 
 	public function canContinueToUse() : bool{
-		$tick = $this->entity->getServer()->getTick();
-		if ($tick > $this->nextWakeCheckTick) {
+		$tick = $this->entity->ticksLived;
+		if ($tick >= $this->nextWakeCheckTick) {
 			$this->nextWakeCheckTick = $tick + self::WAKE_CHECK_INTERVAL;
 			if ($this->isDisturbed()) {
 				return false;
@@ -87,7 +96,7 @@ class NapGoal extends Goal {
 		$this->entity->getNavigation()->stop();
 		$this->entity->setMotion(Vector3::zero());
 		$this->sleeper->setSleeping(true);
-		$this->nextWakeCheckTick = $this->entity->getServer()->getTick() + self::WAKE_CHECK_INTERVAL;
+		$this->nextWakeCheckTick = $this->entity->ticksLived + self::WAKE_CHECK_INTERVAL;
 	}
 
 	public function stop() : void{
@@ -95,7 +104,7 @@ class NapGoal extends Goal {
 
 		$this->sleeper->setSleeping(false);
 		$this->entity->setMotion(Vector3::zero());
-		$this->nextNapTick = $this->entity->getServer()->getTick() + $this->rollCooldown();
+		$this->nextNapTick = $this->entity->ticksLived + $this->rollCooldown();
 	}
 
 	private function rollCooldown() : int{
