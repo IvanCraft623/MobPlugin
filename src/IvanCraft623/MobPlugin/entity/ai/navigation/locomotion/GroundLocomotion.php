@@ -25,11 +25,11 @@ namespace IvanCraft623\MobPlugin\entity\ai\navigation\locomotion;
 
 use IvanCraft623\MobPlugin\entity\ai\navigation\TraversalRules;
 use IvanCraft623\MobPlugin\entity\PathfinderMob;
-use IvanCraft623\MobPlugin\libs\_f8fbc2a3e2ee221f\IvanCraft623\Pathfinder\evaluator\NodeEvaluator;
-use IvanCraft623\MobPlugin\libs\_f8fbc2a3e2ee221f\IvanCraft623\Pathfinder\evaluator\WalkNodeEvaluator;
-use IvanCraft623\MobPlugin\libs\_f8fbc2a3e2ee221f\IvanCraft623\Pathfinder\Path;
-use IvanCraft623\MobPlugin\libs\_f8fbc2a3e2ee221f\IvanCraft623\Pathfinder\pathtype\BlockClassifier;
-use IvanCraft623\MobPlugin\libs\_f8fbc2a3e2ee221f\IvanCraft623\Pathfinder\world\BlockGetter;
+use IvanCraft623\MobPlugin\libs\_70adbc7a5e991c5d\IvanCraft623\Pathfinder\evaluator\NodeEvaluator;
+use IvanCraft623\MobPlugin\libs\_70adbc7a5e991c5d\IvanCraft623\Pathfinder\evaluator\WalkNodeEvaluator;
+use IvanCraft623\MobPlugin\libs\_70adbc7a5e991c5d\IvanCraft623\Pathfinder\Path;
+use IvanCraft623\MobPlugin\libs\_70adbc7a5e991c5d\IvanCraft623\Pathfinder\pathtype\BlockClassifier;
+use IvanCraft623\MobPlugin\libs\_70adbc7a5e991c5d\IvanCraft623\Pathfinder\world\BlockGetter;
 use pocketmine\block\BlockTypeIds;
 use pocketmine\block\Water;
 use pocketmine\math\Vector3;

@@ -26,7 +26,7 @@ namespace IvanCraft623\MobPlugin\entity\ai\goal\goat;
 use IvanCraft623\MobPlugin\entity\ai\goal\Goal;
 use IvanCraft623\MobPlugin\entity\animal\Goat;
 use IvanCraft623\MobPlugin\sound\GoatJumpToBlockSound;
-use IvanCraft623\MobPlugin\libs\_f8fbc2a3e2ee221f\IvanCraft623\Pathfinder\PathCursor;
+use IvanCraft623\MobPlugin\libs\_70adbc7a5e991c5d\IvanCraft623\Pathfinder\PathCursor;
 use pocketmine\math\AxisAlignedBB;
 use pocketmine\math\Vector3;
 use function array_sum;
