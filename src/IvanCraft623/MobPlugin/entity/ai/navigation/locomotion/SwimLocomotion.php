@@ -25,9 +25,9 @@ namespace IvanCraft623\MobPlugin\entity\ai\navigation\locomotion;
 
 use IvanCraft623\MobPlugin\entity\ai\control\SwimThrust;
 use IvanCraft623\MobPlugin\entity\PathfinderMob;
-use IvanCraft623\MobPlugin\libs\_c8e3a099ca1c08c2\IvanCraft623\Pathfinder\BlockPathTypeCostMap;
-use IvanCraft623\MobPlugin\libs\_c8e3a099ca1c08c2\IvanCraft623\Pathfinder\evaluator\NodeEvaluator;
-use IvanCraft623\MobPlugin\libs\_c8e3a099ca1c08c2\IvanCraft623\Pathfinder\evaluator\SwimNodeEvaluator;
+use IvanCraft623\MobPlugin\libs\_d07f217b60f58ca2\IvanCraft623\Pathfinder\BlockPathTypeCostMap;
+use IvanCraft623\MobPlugin\libs\_d07f217b60f58ca2\IvanCraft623\Pathfinder\evaluator\NodeEvaluator;
+use IvanCraft623\MobPlugin\libs\_d07f217b60f58ca2\IvanCraft623\Pathfinder\evaluator\SwimNodeEvaluator;
 use pocketmine\block\Water;
 use pocketmine\math\Vector3;
 

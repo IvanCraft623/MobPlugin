@@ -47,7 +47,7 @@ use IvanCraft623\MobPlugin\entity\WearableHeadMob;
 use IvanCraft623\MobPlugin\event\MobSpawnCause;
 use IvanCraft623\MobPlugin\event\MobSpawnEvent;
 use IvanCraft623\MobPlugin\utils\Utils;
-use IvanCraft623\MobPlugin\libs\_c8e3a099ca1c08c2\IvanCraft623\Pathfinder\BlockPathType;
+use IvanCraft623\MobPlugin\libs\_d07f217b60f58ca2\IvanCraft623\Pathfinder\BlockPathType;
 
 use pocketmine\block\BlockTypeIds;
 use pocketmine\block\MobHead;
@@ -184,6 +184,9 @@ abstract class AbstractZombie extends Monster implements Ageable, Equipped, Item
 			$this->setScale($value ? $this->getBabyScale() : 1);
 
 			$this->isBaby = $value;
+			$speed = $this->getDefaultMovementSpeed();
+			$this->moveSpeedAttr->setDefaultValue($speed);
+			$this->moveSpeedAttr->setValue($speed);
 			$this->setWaterMovementSpeed($value ? self::BABY_WATER_SPEED : self::ADULT_WATER_SPEED);
 			$this->networkPropertiesDirty = true;
 		}

@@ -86,7 +86,7 @@ use pocketmine\world\Explosion;
 use pocketmine\world\sound\BowShootSound;
 use pocketmine\world\World;
 
-use IvanCraft623\MobPlugin\libs\_c8e3a099ca1c08c2\xenialdan\apibossbar\BossBar;
+use IvanCraft623\MobPlugin\libs\_d07f217b60f58ca2\xenialdan\apibossbar\BossBar;
 
 use function atan2;
 use function ceil;
