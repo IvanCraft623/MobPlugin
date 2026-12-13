@@ -184,6 +184,9 @@ abstract class AbstractZombie extends Monster implements Ageable, Equipped, Item
 			$this->setScale($value ? $this->getBabyScale() : 1);
 
 			$this->isBaby = $value;
+			$speed = $this->getDefaultMovementSpeed();
+			$this->moveSpeedAttr->setDefaultValue($speed);
+			$this->moveSpeedAttr->setValue($speed);
 			$this->setWaterMovementSpeed($value ? self::BABY_WATER_SPEED : self::ADULT_WATER_SPEED);
 			$this->networkPropertiesDirty = true;
 		}
