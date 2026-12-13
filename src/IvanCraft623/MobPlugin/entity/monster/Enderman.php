@@ -462,7 +462,7 @@ class Enderman extends Monster implements NeutralMob{
 	 */
 	protected function getCurrentDebugInfo() : array{
 		$data = parent::getCurrentDebugInfo();
-		$data[] = "Teleporting in: " . round(($this->teleportGoal->getTeleportTick() - $this->getServer()->getTick()) / 20, 1) . "s";
+		$data[] = "Teleporting in: " . round(($this->teleportGoal->getTeleportTick() - $this->ticksLived) / 20, 1) . "s";
 		return $data;
 	}
 

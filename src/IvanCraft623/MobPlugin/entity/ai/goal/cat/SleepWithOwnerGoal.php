@@ -23,12 +23,11 @@ declare(strict_types=1);
 
 namespace IvanCraft623\MobPlugin\entity\ai\goal\cat;
 
-use Closure;
 use IvanCraft623\MobPlugin\bed\BedListener;
 use IvanCraft623\MobPlugin\entity\ai\goal\Goal;
 use IvanCraft623\MobPlugin\entity\PathfinderMob;
 use IvanCraft623\MobPlugin\entity\Pet;
-use IvanCraft623\MobPlugin\entity\Sleepable;
+use IvanCraft623\MobPlugin\entity\SleepsWithOwner;
 use pocketmine\block\Bed;
 use pocketmine\math\Vector3;
 use pocketmine\player\Player;
@@ -57,16 +56,14 @@ class SleepWithOwnerGoal extends Goal{
 	private int $settleTicks = -1;
 
 	/**
-	 * @param int              $searchHeight    blocks the cat may be above or below its owner
-	 * @param float            $goalRadius      blocks from the bed's center that count as arrived
-	 * @param Closure() : void $onWakeWithOwner called when the owner wakes up naturally while the cat is on the bed
+	 * @param int   $searchHeight blocks the cat may be above or below its owner
+	 * @param float $goalRadius   blocks from the bed's center that count as arrived
 	 */
 	public function __construct(
-		private PathfinderMob&Pet&Sleepable $mob,
+		private PathfinderMob&Pet&SleepsWithOwner $mob,
 		private float $speedModifier,
 		private int $searchHeight,
-		private float $goalRadius,
-		private Closure $onWakeWithOwner
+		private float $goalRadius
 	){
 		$this->setFlags(Goal::FLAG_MOVE, Goal::FLAG_LOOK);
 	}
@@ -85,7 +82,7 @@ class SleepWithOwnerGoal extends Goal{
 		$bed = $owner->getSpawn();
 		if ($bed->getWorld() !== $this->mob->getWorld() || !$bed->getWorld()->getBlock($bed) instanceof Bed ||
 			abs($owner->getPosition()->y - $this->mob->getPosition()->y) > $this->searchHeight ||
-			!BedListener::getInstance()->claim($bed, $this->mob, $this->onWakeWithOwner)
+			!BedListener::getInstance()->claim($bed, $this->mob)
 		) {
 			return false;
 		}

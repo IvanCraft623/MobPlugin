@@ -38,7 +38,7 @@ class FindCoverGoal extends Goal {
 
 	protected Vector3 $coverPosition;
 
-	private int $nextTick = 0; //server tick before which it won't look for cover
+	private int $nextTick = 0; //mob tick before which it won't look for cover
 
 	/**
 	 * @param int                     $cooldown  ticks after it stops before it looks for cover again
@@ -55,7 +55,7 @@ class FindCoverGoal extends Goal {
 
 	public function canUse() : bool{
 		if (
-			$this->entity->getServer()->getTick() < $this->nextTick ||
+			$this->entity->ticksLived < $this->nextTick ||
 			($this->condition !== null && !($this->condition)()) ||
 			!$this->isExposed()
 		) {
@@ -88,7 +88,7 @@ class FindCoverGoal extends Goal {
 		parent::stop();
 
 		unset($this->coverPosition);
-		$this->nextTick = $this->entity->getServer()->getTick() + $this->cooldown;
+		$this->nextTick = $this->entity->ticksLived + $this->cooldown;
 	}
 
 	/**

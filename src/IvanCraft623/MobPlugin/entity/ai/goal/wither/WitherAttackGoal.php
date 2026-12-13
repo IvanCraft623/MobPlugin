@@ -253,7 +253,7 @@ class WitherAttackGoal extends Goal {
 
 		// Third-target shots (normal skull).
 		for ($i = 0; $i < $this->rightHeadShotsPerCycle; $i++) {
-			$isLast = ($i === $this->leftHeadShotsPerCycle - 1);
+			$isLast = ($i === $this->rightHeadShotsPerCycle - 1);
 			$queue[] = new WitherBurstShot(
 				$rightHeadTarget,
 				false,

@@ -158,7 +158,7 @@ final class PathNavigation {
 			return;
 		}
 
-		$this->requester->recompute($this->follower->getCursor(), $this->mob->getWorld()->getServer()->getTick(), $this->dropPath(...))
+		$this->requester->recompute($this->follower->getCursor(), $this->tick, $this->dropPath(...))
 			?->onCompletion($this->follower->setCursor(...), $this->dropPath(...));
 	}
 

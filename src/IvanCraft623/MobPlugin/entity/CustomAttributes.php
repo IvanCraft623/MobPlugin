@@ -23,9 +23,20 @@ declare(strict_types=1);
 
 namespace IvanCraft623\MobPlugin\entity;
 
+use pocketmine\entity\AttributeFactory;
+
 final class CustomAttributes {
 	public const MP_PREFIX = "mobplugin:";
 
 	public const ATTACK_KNOCKBACK = self::MP_PREFIX . "attack_knockback";
 	public const AIR_MOVEMENT = self::MP_PREFIX . "air_movement";
+
+	private const FLOAT_MAX = 3.4028234663852886E+38; //largest single-precision float
+
+	public static function register() : void{
+		$factory = AttributeFactory::getInstance();
+
+		$factory->register(self::ATTACK_KNOCKBACK, 0.00, self::FLOAT_MAX, 0.4, false);
+		$factory->register(self::AIR_MOVEMENT, 0.00, self::FLOAT_MAX, 0.02, false);
+	}
 }

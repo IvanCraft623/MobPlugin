@@ -67,7 +67,7 @@ final class PathRequester{
 	private ?PathCursor $invalidatedCursor = null;
 	private ?PathInvalidation $invalidation = null;
 
-	private int $lastRecomputeTick = 0;
+	private int $lastRecomputeTick = -self::RECOMPUTE_INTERVAL - 1;
 
 	private bool $recomputeDelayed = false;
 

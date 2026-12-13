@@ -71,16 +71,22 @@ class EventListener implements Listener {
 
 	/**
 	 * Overrides pocketmine's built-in mobs spawn logic
+	 *
+	 * @ignoreCancelled
 	 */
 	public function onSpawnEggInteract(PlayerInteractEvent $event) : void{
+		if ($event->getAction() !== PlayerInteractEvent::RIGHT_CLICK_BLOCK) {
+			return;
+		}
+
 		$item = $event->getItem();
 		if ($item->getTypeId() === ItemTypeIds::ZOMBIE_SPAWN_EGG) {
 			$event->cancel();
 
-			$blockPosition = $event->getBlock()->getPosition();
+			$spawnPos = $event->getBlock()->getSide($event->getFace())->getPosition();
 			$entity = new Zombie(
-				Location::fromObject($blockPosition->add(0.5, 1, 0.5),
-				$blockPosition->getWorld(), PMUtils::getRandomFloat() * 360, 0)
+				Location::fromObject($spawnPos->add(0.5, 0, 0.5),
+				$spawnPos->getWorld(), PMUtils::getRandomFloat() * 360, 0)
 			);
 			(new MobSpawnEvent($entity, MobSpawnCause::SPAWN_EGG))->call();
 

@@ -9,8 +9,8 @@ Paths below are relative to `src/IvanCraft623/MobPlugin/`.
 ## Checklist
 
 1. The entity class, under `entity/{monster,animal,golem,ambient,boss}/`.
-2. Register it, see [Registering](#registering): `ALL_ENTITIES`, a despawn rule, a spawn egg
-   and a handler for each spawn event its rules send.
+2. Register it, see [Registering](#registering): `EntityRegistrar`, a spawn rule (if it spawns
+   naturally), a despawn rule, a spawn egg and a handler for each spawn event its rules send.
 3. Run php-cs-fixer, PHPStan, `composer test`, and build the phar.
 
 Natural spawning is wired automatically for vanilla mobs, see
@@ -312,7 +312,7 @@ public function performRangedAttack(Entity $target, float $force) : void{
 Projectiles are PocketMine's own or a `Projectile` subclass. A custom one needs
 `getNetworkTypeId()`, `getInitialSizeInfo()` and the hit callbacks. Implement
 `NeverSavedWithChunkEntity` and override `canSaveWithChunk()` to return `false`, build it with
-`new` and `spawnToAll()`, and don't add it to `ALL_ENTITIES`.
+`new` and `spawnToAll()`, and don't add it to `EntityRegistrar`.
 
 ### Sun-sensitive undead
 
@@ -394,12 +394,12 @@ it and `VanillaLootTables`. An item the server doesn't have drops nothing.
 
 ## Natural spawning
 
-- **Vanilla mobs wire themselves.** At startup `SpawnRuleRegistry::registerVanilla()` walks
-  `ALL_ENTITIES`; for every network id in the bundled
-  `resources/bedrock/spawning/spawn_rules.json` it registers the rules, the population
-  category and a factory (`new YourMob(Location)`), sized from `VanillaEntitySizes`. So the
-  constructor must work with only a `Location`. Vanilla mobs not in that file don't spawn
-  naturally.
+- **Vanilla mobs.** In `SpawnRuleRegistry::registerVanilla()`, add a
+  `$this->registerVanillaMob($parsed, YourMob::class);` call for mobs that spawn naturally; it
+  loads the rules and population category from `resources/bedrock/spawning/spawn_rules.json` and
+  wires a factory (`new YourMob(Location)`), sized from `VanillaEntitySizes`. So the constructor
+  must work with only a `Location`. Mobs without natural spawns (bosses, golems, etc.) are not
+  registered there.
 - **Non-vanilla mobs get nothing** until you register `SpawnRules` for them, with their own
   size and category. See the [spawning API](spawning-api.md).
 - **Spawn events.** A rule can send an event to the mob it spawns (`as_baby`, `as_rider`,
@@ -408,7 +408,7 @@ it and `VanillaLootTables`. An item the server doesn't have drops nothing.
 
 ## Registering
 
-1. `MobPlugin::ALL_ENTITIES`: add `Silverfish::class`.
+1. `EntityRegistrar::registerEntities()`: add `self::register($factory, Silverfish::class, static fn(World $world, CompoundTag $nbt) : Silverfish => new Silverfish(Helper::parseLocation($nbt, $world), $nbt));`.
 
 2. `DespawnRuleRegistry`:
 

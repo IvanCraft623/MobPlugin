@@ -169,8 +169,6 @@ abstract class Mob extends Living {
 			$this->onCreate();
 		}
 
-		MobPlugin::getInstance()->trackEntity($this);
-
 		$this->goalSelector = new GoalSelector();
 		$this->targetSelector = new GoalSelector();
 		$this->lookControl = new LookControl($this);
@@ -713,12 +711,6 @@ abstract class Mob extends Living {
 			$properties->setByte(EntityMetadataProperties::ALWAYS_SHOW_NAMETAG, 1);
 			$properties->setGenericFlag(EntityMetadataFlags::CAN_SHOW_NAMETAG, true);
 		}
-	}
-
-	protected function onDispose() : void{
-		MobPlugin::getInstance()->untrackEntity($this);
-
-		parent::onDispose();
 	}
 
 	public function saveNBT() : CompoundTag{
