@@ -41,7 +41,7 @@ use IvanCraft623\MobPlugin\item\ExtraVanillaItems;
 use IvanCraft623\MobPlugin\loot\VanillaLootTables;
 use IvanCraft623\MobPlugin\particle\TeleportTrailParticle;
 use IvanCraft623\MobPlugin\sound\EntityStareSound;
-use IvanCraft623\MobPlugin\libs\_70adbc7a5e991c5d\IvanCraft623\Pathfinder\BlockPathType;
+use IvanCraft623\MobPlugin\libs\_c8e3a099ca1c08c2\IvanCraft623\Pathfinder\BlockPathType;
 
 use pocketmine\block\Block;
 use pocketmine\block\BlockTypeIds;
@@ -451,7 +451,7 @@ class Enderman extends Monster implements NeutralMob{
 	 */
 	protected function getCurrentDebugInfo() : array{
 		$data = parent::getCurrentDebugInfo();
-		$data[] = "Teleporting in: " . round(($this->teleportGoal->getTeleportTick() - $this->getServer()->getTick()) / 20, 1) . "s";
+		$data[] = "Teleporting in: " . round(($this->teleportGoal->getTeleportTick() - $this->ticksLived) / 20, 1) . "s";
 		return $data;
 	}
 

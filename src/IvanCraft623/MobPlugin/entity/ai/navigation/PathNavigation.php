@@ -27,14 +27,14 @@ use IvanCraft623\MobPlugin\CustomTimings;
 use IvanCraft623\MobPlugin\entity\ai\navigation\locomotion\Locomotion;
 use IvanCraft623\MobPlugin\entity\PathfinderMob;
 use IvanCraft623\MobPlugin\MobPlugin;
-use IvanCraft623\MobPlugin\libs\_70adbc7a5e991c5d\IvanCraft623\Pathfinder\BlockPathType;
-use IvanCraft623\MobPlugin\libs\_70adbc7a5e991c5d\IvanCraft623\Pathfinder\BlockPathTypeCostMap;
-use IvanCraft623\MobPlugin\libs\_70adbc7a5e991c5d\IvanCraft623\Pathfinder\evaluator\NodeEvaluator;
-use IvanCraft623\MobPlugin\libs\_70adbc7a5e991c5d\IvanCraft623\Pathfinder\Path;
-use IvanCraft623\MobPlugin\libs\_70adbc7a5e991c5d\IvanCraft623\Pathfinder\PathCursor;
-use IvanCraft623\MobPlugin\libs\_70adbc7a5e991c5d\IvanCraft623\Pathfinder\world\BlockGetter;
-use IvanCraft623\MobPlugin\libs\_70adbc7a5e991c5d\IvanCraft623\Pathfinder\world\Terrain;
-use IvanCraft623\MobPlugin\libs\_70adbc7a5e991c5d\IvanCraft623\Pathfinder\world\WorldBlockGetter;
+use IvanCraft623\MobPlugin\libs\_c8e3a099ca1c08c2\IvanCraft623\Pathfinder\BlockPathType;
+use IvanCraft623\MobPlugin\libs\_c8e3a099ca1c08c2\IvanCraft623\Pathfinder\BlockPathTypeCostMap;
+use IvanCraft623\MobPlugin\libs\_c8e3a099ca1c08c2\IvanCraft623\Pathfinder\evaluator\NodeEvaluator;
+use IvanCraft623\MobPlugin\libs\_c8e3a099ca1c08c2\IvanCraft623\Pathfinder\Path;
+use IvanCraft623\MobPlugin\libs\_c8e3a099ca1c08c2\IvanCraft623\Pathfinder\PathCursor;
+use IvanCraft623\MobPlugin\libs\_c8e3a099ca1c08c2\IvanCraft623\Pathfinder\world\BlockGetter;
+use IvanCraft623\MobPlugin\libs\_c8e3a099ca1c08c2\IvanCraft623\Pathfinder\world\Terrain;
+use IvanCraft623\MobPlugin\libs\_c8e3a099ca1c08c2\IvanCraft623\Pathfinder\world\WorldBlockGetter;
 
 use pocketmine\entity\Entity;
 use pocketmine\math\Vector3;
@@ -158,7 +158,7 @@ final class PathNavigation {
 			return;
 		}
 
-		$this->requester->recompute($this->follower->getCursor(), $this->mob->getWorld()->getServer()->getTick(), $this->dropPath(...))
+		$this->requester->recompute($this->follower->getCursor(), $this->tick, $this->dropPath(...))
 			?->onCompletion($this->follower->setCursor(...), $this->dropPath(...));
 	}
 

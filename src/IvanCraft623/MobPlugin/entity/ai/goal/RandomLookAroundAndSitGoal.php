@@ -35,7 +35,7 @@ class RandomLookAroundAndSitGoal extends RandomLookAroundGoal{
 
 	private int $looksLeft = 0;
 
-	private int $nextSitTick = 0; //server tick before which it won't sit down
+	private int $nextSitTick = 0; //mob tick before which it won't sit down
 
 	/**
 	 * @param int $minLookCount least looks, the most is one less than $maxLookCount
@@ -65,7 +65,7 @@ class RandomLookAroundAndSitGoal extends RandomLookAroundGoal{
 			!$this->entity->isInWater() &&
 			$this->entity->getTargetEntity() === null &&
 			!$this->sitter->isSitting() &&
-			$this->entity->getServer()->getTick() >= $this->nextSitTick;
+			$this->entity->ticksLived >= $this->nextSitTick;
 	}
 
 	public function canContinueToUse() : bool{
@@ -85,7 +85,7 @@ class RandomLookAroundAndSitGoal extends RandomLookAroundGoal{
 	public function stop() : void{
 		$this->looksLeft = 0;
 		$this->sitter->setSitting(false);
-		$this->nextSitTick = $this->entity->getServer()->getTick() + $this->cooldown;
+		$this->nextSitTick = $this->entity->ticksLived + $this->cooldown;
 	}
 
 	public function tick() : void{

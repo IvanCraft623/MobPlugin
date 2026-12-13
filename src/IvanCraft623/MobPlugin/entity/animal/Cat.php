@@ -40,8 +40,8 @@ use IvanCraft623\MobPlugin\entity\Healable;
 use IvanCraft623\MobPlugin\entity\HealableTrait;
 use IvanCraft623\MobPlugin\entity\Pet;
 use IvanCraft623\MobPlugin\entity\PetTrait;
-use IvanCraft623\MobPlugin\entity\Sleepable;
 use IvanCraft623\MobPlugin\entity\SleepableTrait;
+use IvanCraft623\MobPlugin\entity\SleepsWithOwner;
 use IvanCraft623\MobPlugin\entity\TameableTrait;
 use IvanCraft623\MobPlugin\entity\TameByItemTrait;
 use IvanCraft623\MobPlugin\item\ExtraVanillaItems;
@@ -64,7 +64,7 @@ use pocketmine\player\Player;
 use function count;
 use function mt_rand;
 
-class Cat extends Feline implements Pet, Collared, Healable, Sleepable{
+class Cat extends Feline implements Pet, Collared, Healable, SleepsWithOwner{
 	use TameableTrait, TameByItemTrait, PetTrait, CollaredTrait, HealableTrait, SleepableTrait{
 		//initEntity()
 		TameableTrait::initEntity insteadof PetTrait, CollaredTrait;
@@ -145,7 +145,7 @@ class Cat extends Feline implements Pet, Collared, Healable, Sleepable{
 
 		$this->goalSelector->addGoal(0, new TeleportToOwnerGoal($this, 12));
 		$this->goalSelector->addGoal(1, new GiftToOwnerGoal($this, 0.7, 0.74999, 0.8, 6));
-		$this->goalSelector->addGoal(2, new SleepWithOwnerGoal($this, 1.2, 10, 1, fn() => $this->setGiftPending(true)));
+		$this->goalSelector->addGoal(2, new SleepWithOwnerGoal($this, 1.2, 10, 1));
 		$this->goalSelector->addGoal(3, new SitWhenOrderedGoal($this));
 		$this->goalSelector->addGoal(4, new FollowOwnerGoal($this, 1, 10, 2, 12));
 		$this->goalSelector->addGoal(7, new SitOnBlockGoal($this, 1, [
@@ -247,6 +247,10 @@ class Cat extends Feline implements Pet, Collared, Healable, Sleepable{
 
 	public function setGiftPending(bool $pending) : void{
 		$this->giftPending = $pending;
+	}
+
+	public function onOwnerWakeUp() : void{
+		$this->setGiftPending(true);
 	}
 
 	protected function onTamed() : void{

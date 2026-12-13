@@ -90,7 +90,7 @@ class Goat extends Animal implements Genetic{
 
 	protected GoatVariant $variant = GoatVariant::NORMAL;
 
-	private int $attackCooldownEndTick = 0; //server tick
+	private int $attackCooldownEndTick = 0; //mob tick
 
 	private int $hornCount = self::HORN_COUNT;
 
@@ -155,7 +155,7 @@ class Goat extends Animal implements Genetic{
 			entity: $this,
 			targetType: Living::class,
 			targetValidator: static fn(Living $target) : bool => !$target instanceof Goat,
-			condition: fn() => $this->getServer()->getTick() >= $this->attackCooldownEndTick,
+			condition: fn() => $this->ticksLived >= $this->attackCooldownEndTick,
 			range: 16
 		));
 	}
@@ -218,7 +218,7 @@ class Goat extends Animal implements Genetic{
 	 * Starting a ram keeps the goat from picking another target for a while.
 	 */
 	public function onRamStart() : void{
-		$this->attackCooldownEndTick = $this->getServer()->getTick() + $this->random->nextRange(self::MIN_ATTACK_COOLDOWN, self::MAX_ATTACK_COOLDOWN);
+		$this->attackCooldownEndTick = $this->ticksLived + $this->random->nextRange(self::MIN_ATTACK_COOLDOWN, self::MAX_ATTACK_COOLDOWN);
 	}
 
 	/**

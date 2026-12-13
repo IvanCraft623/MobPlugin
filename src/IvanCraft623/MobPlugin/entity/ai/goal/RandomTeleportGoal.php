@@ -79,7 +79,7 @@ class RandomTeleportGoal extends Goal {
 	}
 
 	public function resetTeleportTick() : void{
-		$this->teleportTick = $this->entity->getServer()->getTick() + mt_rand($this->minTeleportInterval, $this->maxTeleportInterval);
+		$this->teleportTick = $this->entity->ticksLived + mt_rand($this->minTeleportInterval, $this->maxTeleportInterval);
 	}
 
 	public function canUse() : bool{
@@ -89,7 +89,7 @@ class RandomTeleportGoal extends Goal {
 			return false;
 		}
 
-		if ($this->teleportTick - $this->entity->getServer()->getTick() <= 0){
+		if ($this->teleportTick - $this->entity->ticksLived <= 0){
 			if (($target = $this->entity->getTargetEntity()) !== null) {
 				$pos = $this->getRandomTeleportPosition($target->getPosition(), $this->targetTeleportRange);
 			} else {
