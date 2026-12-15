@@ -56,7 +56,7 @@ class BlockPatternBuilder {
 	/** @var ?Closure(Block) : bool */
 	private ?Closure $triggerCondition = null;
 
-	/** @var ?Closure(BlockPatternMatch, Block, ?Living) : void */
+	/** @var ?Closure(BlockPatternMatch, Block, ?Living) : bool */
 	private ?Closure $onMatch = null;
 
 	/**
@@ -148,7 +148,7 @@ class BlockPatternBuilder {
 	/**
 	 * Defines the action to execute when the pattern successfully matches in the world.
 	 *
-	 * @param Closure(BlockPatternMatch, Block, ?Living) : void $action
+	 * @param Closure(BlockPatternMatch, Block, ?Living) : bool $action
 	 * @return $this
 	 */
 	public function onMatch(Closure $action) : self {

@@ -25,8 +25,10 @@ namespace IvanCraft623\MobPlugin\entity\ai\goal;
 
 use IvanCraft623\MobPlugin\entity\animal\Animal;
 use IvanCraft623\MobPlugin\entity\animation\EatBlockAnimation;
-
+use IvanCraft623\MobPlugin\event\MobGriefEvent;
 use pocketmine\block\Block;
+
+use pocketmine\world\BlockTransaction;
 use pocketmine\world\particle\BlockBreakParticle;
 use function max;
 
@@ -86,9 +88,18 @@ class EatBlockGoal extends Goal {
 			if ($found !== null) {
 				[$block, $eaten] = $found;
 				$world = $this->entity->getWorld();
-				$world->addParticle($this->entity->getPosition()->floor()->add(0.5, 0.5, 0.5), new BlockBreakParticle($block));
-
-				$world->setBlock($block->getPosition(), $eaten);
+				$transaction = new BlockTransaction($world);
+				$transaction->addBlock($block->getPosition(), $eaten);
+				$cancelled = false;
+				if(MobGriefEvent::hasHandlers()){
+					$event = new MobGriefEvent($this->entity, $transaction);
+					$event->call();
+					$cancelled = $event->isCancelled();
+				}
+				if(!$cancelled){
+					$world->addParticle($this->entity->getPosition()->floor()->add(0.5, 0.5, 0.5), new BlockBreakParticle($block));
+					$transaction->apply();
+				}
 
 				$this->entity->onEat();
 			}

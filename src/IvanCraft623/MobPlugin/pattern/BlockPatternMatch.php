@@ -24,11 +24,13 @@ declare(strict_types=1);
 namespace IvanCraft623\MobPlugin\pattern;
 
 use IvanCraft623\MobPlugin\utils\Utils;
-
 use pocketmine\block\Block;
 use pocketmine\block\BlockTypeIds;
+
+use pocketmine\block\VanillaBlocks;
 use pocketmine\math\Facing;
 use pocketmine\math\Vector3;
+use pocketmine\world\BlockTransaction;
 use pocketmine\world\World;
 
 class BlockPatternMatch {
@@ -136,11 +138,12 @@ class BlockPatternMatch {
 	}
 
 	/**
-	 * Clears all non-air blocks that form this pattern match from the specified world.
+	 * Returns what clearing the match changes: every non-air block that forms it becomes air.
 	 *
-	 * @param World $world The world instance where the blocks should be destroyed.
+	 * @param World $world The world instance of the match.
 	 */
-	public function clear(World $world) : void {
+	public function createClearTransaction(World $world) : BlockTransaction {
+		$transaction = new BlockTransaction($world);
 		for ($currentWidth = 0; $currentWidth < $this->width; $currentWidth++) {
 			for ($currentHeight = 0; $currentHeight < $this->height; $currentHeight++) {
 				for ($currentDepth = 0; $currentDepth < $this->depth; $currentDepth++) {
@@ -149,9 +152,22 @@ class BlockPatternMatch {
 						continue;
 					}
 
-					Utils::destroyBlock($world, $b->getPosition());
+					$transaction->addBlock($b->getPosition(), VanillaBlocks::AIR());
 				}
 			}
+		}
+
+		return $transaction;
+	}
+
+	/**
+	 * Clears all non-air blocks that form this pattern match from the specified world.
+	 *
+	 * @param World $world The world instance where the blocks should be destroyed.
+	 */
+	public function clear(World $world) : void {
+		foreach ($this->createClearTransaction($world)->getBlocks() as [$x, $y, $z, $_]) {
+			Utils::destroyBlock($world, new Vector3($x, $y, $z));
 		}
 	}
 

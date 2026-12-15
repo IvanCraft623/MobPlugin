@@ -31,12 +31,13 @@ use IvanCraft623\MobPlugin\entity\Mob;
 use IvanCraft623\MobPlugin\entity\monster\Endermite;
 use IvanCraft623\MobPlugin\entity\monster\Silverfish;
 use IvanCraft623\MobPlugin\entity\monster\Zombie;
+use IvanCraft623\MobPlugin\event\MobGriefEvent;
 use IvanCraft623\MobPlugin\event\MobSpawnCause;
 use IvanCraft623\MobPlugin\event\MobSpawnEvent;
 use IvanCraft623\MobPlugin\pattern\BlockPatternFactory;
 use IvanCraft623\MobPlugin\utils\Utils;
-
 use pocketmine\block\InfestedStone;
+
 use pocketmine\block\VanillaBlocks;
 use pocketmine\entity\effect\EffectInstance;
 use pocketmine\entity\effect\VanillaEffects;
@@ -62,6 +63,7 @@ use pocketmine\math\Vector3;
 use pocketmine\player\Player;
 use pocketmine\player\UsedChunkStatus;
 use pocketmine\utils\Utils as PMUtils;
+use pocketmine\world\BlockTransaction;
 use pocketmine\world\World;
 use function min;
 
@@ -115,10 +117,11 @@ class EventListener implements Listener {
 
 				$player = $event->getPlayer();
 
-				$event->cancel();
-
-				Utils::popItemInHand($player);
-				$pattern->execute($match, $block, $player);
+				//a refused pattern leaves the block to be placed like any other
+				if($pattern->execute($match, $block, $player)){
+					$event->cancel();
+					Utils::popItemInHand($player);
+				}
 				return; //Just one valid pattern
 			}
 		}
@@ -157,8 +160,17 @@ class EventListener implements Listener {
 		$witherRose = VanillaBlocks::WITHER_ROSE();
 		$blockPosition = $entity->getPosition();
 		$world = $entity->getWorld();
-		if ($witherRose->canBePlacedAt($world->getBlock($blockPosition), Vector3::zero(), Facing::UP, false)) {
-			$world->setBlock($blockPosition, $witherRose);
+		$canPlace = $witherRose->canBePlacedAt($world->getBlock($blockPosition), Vector3::zero(), Facing::UP, false);
+		$transaction = new BlockTransaction($world);
+		$transaction->addBlock($blockPosition, $witherRose);
+		if ($canPlace && MobGriefEvent::hasHandlers()) {
+			$griefEvent = new MobGriefEvent($killer, $transaction);
+			$griefEvent->call();
+			$canPlace = !$griefEvent->isCancelled();
+		}
+
+		if ($canPlace) {
+			$transaction->apply();
 		} else {
 			$drops = $event->getDrops();
 			$drops[] = $witherRose->asItem();
