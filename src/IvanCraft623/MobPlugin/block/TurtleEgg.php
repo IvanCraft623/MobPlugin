@@ -25,6 +25,7 @@ namespace IvanCraft623\MobPlugin\block;
 
 use IvanCraft623\MobPlugin\entity\ambient\Bat;
 use IvanCraft623\MobPlugin\entity\animal\Turtle;
+use IvanCraft623\MobPlugin\event\EntityTrampleTurtleEggEvent;
 use IvanCraft623\MobPlugin\event\MobSpawnCause;
 use IvanCraft623\MobPlugin\event\MobSpawnEvent;
 use IvanCraft623\MobPlugin\sound\TurtleEggBreakSound;
@@ -206,7 +207,16 @@ class TurtleEgg extends Transparent{
 	 */
 	public function onEntityInside(Entity $entity) : bool{
 		if ($entity->isOnGround() && $this->canTrample($entity) && mt_rand(0, self::STEP_ON_TRAMPLE_CHANCE - 1) === 0) {
-			$this->breakOne();
+			$transaction = $this->createBreakTransaction();
+			if (EntityTrampleTurtleEggEvent::hasHandlers()) {
+				$event = new EntityTrampleTurtleEggEvent($entity, $transaction);
+				$event->call();
+				if ($event->isCancelled()) {
+					return true;
+				}
+			}
+
+			$this->breakOne($transaction);
 
 			return false;
 		}
@@ -219,7 +229,16 @@ class TurtleEgg extends Transparent{
 	 */
 	public function onEntityLand(Entity $entity) : ?float{
 		if ($this->canTrample($entity) && mt_rand(0, self::LAND_ON_TRAMPLE_CHANCE - 1) === 0) {
-			$this->breakOne();
+			$transaction = $this->createBreakTransaction();
+			if (EntityTrampleTurtleEggEvent::hasHandlers()) {
+				$event = new EntityTrampleTurtleEggEvent($entity, $transaction);
+				$event->call();
+				if ($event->isCancelled()) {
+					return null;
+				}
+			}
+
+			$this->breakOne($transaction);
 		}
 
 		return null;
@@ -235,17 +254,24 @@ class TurtleEgg extends Transparent{
 			!($entity instanceof Player && $entity->isSneaking());
 	}
 
-	private function breakOne(bool $showParticles = true) : void{
+	/**
+	 * One egg less, or no block at all when it was the last one.
+	 */
+	private function createBreakTransaction() : BlockTransaction{
+		$transaction = new BlockTransaction($this->position->getWorld());
+		$transaction->addBlock($this->position, $this->count > self::MIN_COUNT ? (clone $this)->setCount($this->count - 1) : VanillaBlocks::AIR());
+
+		return $transaction;
+	}
+
+	private function breakOne(BlockTransaction $transaction, bool $showParticles = true) : void{
 		$world = $this->position->getWorld();
 
 		if ($showParticles) {
 			$world->addParticle($this->position->add(0.5, 0.5, 0.5), new BlockBreakParticle($this));
 		}
 		$world->addSound($this->position->add(0.5, 0.5, 0.5), new TurtleEggBreakSound());
-		$world->setBlock(
-			$this->position,
-			$this->count > self::MIN_COUNT ? (clone $this)->setCount($this->count - 1) : VanillaBlocks::AIR()
-		);
+		$transaction->apply();
 	}
 
 	/**
@@ -256,7 +282,7 @@ class TurtleEgg extends Transparent{
 			return parent::onBreak($item, $player, $returnedItems);
 		}
 
-		$this->breakOne(false); //PocketMine already shows the particles when a player breaks a block
+		$this->breakOne($this->createBreakTransaction(), false); //PocketMine already shows the particles when a player breaks a block
 
 		return true;
 	}

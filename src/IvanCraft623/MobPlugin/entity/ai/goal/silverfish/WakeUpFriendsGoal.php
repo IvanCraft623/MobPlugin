@@ -27,15 +27,17 @@ use IvanCraft623\MobPlugin\entity\ai\goal\Goal;
 use IvanCraft623\MobPlugin\entity\ai\utils\NearestBlockFinder;
 use IvanCraft623\MobPlugin\entity\Mob;
 use IvanCraft623\MobPlugin\entity\monster\Silverfish;
+use IvanCraft623\MobPlugin\event\MobGriefEvent;
 use IvanCraft623\MobPlugin\event\MobSpawnCause;
 use IvanCraft623\MobPlugin\event\MobSpawnEvent;
 use IvanCraft623\MobPlugin\memory\Memories;
 use IvanCraft623\MobPlugin\memory\Occurrence;
-
 use pocketmine\block\VanillaBlocks;
+
 use pocketmine\entity\Location;
 use pocketmine\utils\AssumptionFailedError;
 use pocketmine\utils\Utils as PMUtils;
+use pocketmine\world\BlockTransaction;
 
 /**
  * While something that hurt it is remembered, breaks the infested blocks around it every second, letting the
@@ -85,8 +87,17 @@ class WakeUpFriendsGoal extends Goal {
 			self::SEARCH_HEIGHT,
 			...Silverfish::getInfestedTypeIds()
 		) as $position) {
-			if ($mobGriefing) {
-				$world->setBlock($position, VanillaBlocks::AIR());
+			$transaction = new BlockTransaction($world);
+			$transaction->addBlock($position, VanillaBlocks::AIR());
+			$canBreak = $mobGriefing;
+			if ($canBreak && MobGriefEvent::hasHandlers()) {
+				$event = new MobGriefEvent($this->entity, $transaction);
+				$event->call();
+				$canBreak = !$event->isCancelled();
+			}
+
+			if ($canBreak) {
+				$transaction->apply();
 
 				$silverfish = new Silverfish(Location::fromObject($position->add(0.5, 0, 0.5), $world, PMUtils::getRandomFloat() * 360));
 				(new MobSpawnEvent($silverfish, MobSpawnCause::INFESTED_BLOCK))->call();

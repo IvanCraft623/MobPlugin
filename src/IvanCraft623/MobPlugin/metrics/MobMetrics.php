@@ -23,9 +23,9 @@ declare(strict_types=1);
 
 namespace IvanCraft623\MobPlugin\metrics;
 
-use IvanCraft623\MobPlugin\libs\_d07f217b60f58ca2\bStats\PocketmineMp\charts\DrilldownPie;
-use IvanCraft623\MobPlugin\libs\_d07f217b60f58ca2\bStats\PocketmineMp\charts\SingleLineChart;
-use IvanCraft623\MobPlugin\libs\_d07f217b60f58ca2\bStats\PocketmineMp\Metrics;
+use IvanCraft623\MobPlugin\libs\_06a707812b86fcae\bStats\PocketmineMp\charts\DrilldownPie;
+use IvanCraft623\MobPlugin\libs\_06a707812b86fcae\bStats\PocketmineMp\charts\SingleLineChart;
+use IvanCraft623\MobPlugin\libs\_06a707812b86fcae\bStats\PocketmineMp\Metrics;
 use IvanCraft623\MobPlugin\entity\Mob;
 use IvanCraft623\MobPlugin\MobPlugin;
 use IvanCraft623\MobPlugin\spawning\SpawnRuleRegistry;

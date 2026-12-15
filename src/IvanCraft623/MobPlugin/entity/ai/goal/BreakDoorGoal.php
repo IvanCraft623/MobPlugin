@@ -24,13 +24,16 @@ declare(strict_types=1);
 namespace IvanCraft623\MobPlugin\entity\ai\goal;
 
 use IvanCraft623\MobPlugin\entity\PathfinderMob;
+use IvanCraft623\MobPlugin\event\MobGriefEvent;
 use IvanCraft623\MobPlugin\sound\DoorBumpSound;
 use IvanCraft623\MobPlugin\sound\DoorCrashSound;
 use IvanCraft623\MobPlugin\utils\Utils;
-
 use pocketmine\block\BlockTypeIds;
+use pocketmine\block\VanillaBlocks;
+
 use pocketmine\network\mcpe\protocol\LevelEventPacket;
 use pocketmine\network\mcpe\protocol\types\LevelEvent;
+use pocketmine\world\BlockTransaction;
 use function max;
 use function min;
 use function round;
@@ -96,6 +99,19 @@ class BreakDoorGoal extends DoorInteractGoal {
 			$world->getDifficulty() >= $this->minDifficulty &&
 			$world->getBlock($this->doorPosition)->getTypeId() !== BlockTypeIds::IRON_DOOR
 		) {
+			if(MobGriefEvent::hasHandlers()){
+				$transaction = new BlockTransaction($world);
+				foreach($world->getBlock($this->doorPosition)->getAffectedBlocks() as $block){
+					$transaction->addBlock($block->getPosition(), VanillaBlocks::AIR());
+				}
+
+				$event = new MobGriefEvent($this->entity, $transaction);
+				$event->call();
+				if($event->isCancelled()){
+					return;
+				}
+			}
+
 			$world->addSound($this->doorPosition->add(0.5, 0.5, 0.5), new DoorCrashSound());
 			Utils::destroyBlock($world, $this->doorPosition);
 		}

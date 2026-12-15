@@ -51,7 +51,7 @@ class BlockPattern {
 	 *
 	 * @param array<int, array<int, array<int, Closure(Block): bool>>>                    $pattern          The block pattern.
 	 * @param Closure(Block $placedBlock): bool                                           $triggerCondition
-	 * @param Closure(BlockPatternMatch $match, Block $placedBlock, ?Living $owner): void $onMatch
+	 * @param Closure(BlockPatternMatch $match, Block $placedBlock, ?Living $owner): bool $onMatch
 	 */
 	public function __construct(
 		private array $pattern,
@@ -181,10 +181,10 @@ class BlockPattern {
 	}
 
 	/**
-	 * Execute the action when the pattern matches in the world.
+	 * Execute the action when the pattern matches in the world, false when it was refused.
 	 */
-	public function execute(BlockPatternMatch $match, Block $placedBlock, ?Living $owner = null) : void {
-		($this->onMatch)($match, $placedBlock, $owner);
+	public function execute(BlockPatternMatch $match, Block $placedBlock, ?Living $owner = null) : bool {
+		return ($this->onMatch)($match, $placedBlock, $owner);
 	}
 
 	/**

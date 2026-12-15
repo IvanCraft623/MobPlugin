@@ -26,6 +26,7 @@ namespace IvanCraft623\MobPlugin\entity\ai\goal;
 use IvanCraft623\MobPlugin\block\ExtraBlockTypeIds;
 use IvanCraft623\MobPlugin\entity\ai\utils\NearestBlockFinder;
 use IvanCraft623\MobPlugin\entity\PathfinderMob;
+use IvanCraft623\MobPlugin\event\EntityTrampleTurtleEggEvent;
 use IvanCraft623\MobPlugin\particle\EggBreakParticle;
 use IvanCraft623\MobPlugin\particle\EggPunchParticle;
 use IvanCraft623\MobPlugin\sound\TurtleEggAttackSound;
@@ -33,6 +34,7 @@ use IvanCraft623\MobPlugin\sound\TurtleEggBreakSound;
 use pocketmine\block\Block;
 use pocketmine\block\VanillaBlocks;
 use pocketmine\math\Vector3;
+use pocketmine\world\BlockTransaction;
 use function floor;
 
 /**
@@ -147,8 +149,18 @@ class StompTurtleEggGoal extends MoveToBlockGoal {
 		}
 
 		if ($tick > self::BREAK_TICKS) {
-			$world->setBlock($this->egg, VanillaBlocks::AIR());
 			$this->finished = true;
+			$transaction = new BlockTransaction($world);
+			$transaction->addBlock($this->egg, VanillaBlocks::AIR());
+			if(EntityTrampleTurtleEggEvent::hasHandlers()){
+				$event = new EntityTrampleTurtleEggEvent($this->entity, $transaction);
+				$event->call();
+				if($event->isCancelled()){
+					return;
+				}
+			}
+
+			$transaction->apply();
 		}
 	}
 

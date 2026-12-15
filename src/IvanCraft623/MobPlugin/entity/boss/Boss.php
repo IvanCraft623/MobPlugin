@@ -23,7 +23,7 @@ declare(strict_types=1);
 
 namespace IvanCraft623\MobPlugin\entity\boss;
 
-use IvanCraft623\MobPlugin\libs\_d07f217b60f58ca2\xenialdan\apibossbar\BossBar;
+use IvanCraft623\MobPlugin\libs\_06a707812b86fcae\xenialdan\apibossbar\BossBar;
 
 interface Boss {
 

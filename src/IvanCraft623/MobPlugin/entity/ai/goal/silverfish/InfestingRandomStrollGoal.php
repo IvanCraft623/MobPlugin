@@ -25,9 +25,11 @@ namespace IvanCraft623\MobPlugin\entity\ai\goal\silverfish;
 
 use IvanCraft623\MobPlugin\entity\ai\goal\RandomStrollGoal;
 use IvanCraft623\MobPlugin\entity\monster\Silverfish;
-
+use IvanCraft623\MobPlugin\event\MobGriefEvent;
 use pocketmine\block\Block;
+
 use pocketmine\math\Facing;
+use pocketmine\world\BlockTransaction;
 use function count;
 use function floor;
 
@@ -83,7 +85,17 @@ class InfestingRandomStrollGoal extends RandomStrollGoal {
 		$position = $this->target->getPosition();
 		$infested = Silverfish::toggleInfestation($world->getBlock($position));
 		if ($infested !== null) {
-			$world->setBlock($position, $infested);
+			$transaction = new BlockTransaction($world);
+			$transaction->addBlock($position, $infested);
+			if(MobGriefEvent::hasHandlers()){
+				$event = new MobGriefEvent($this->entity, $transaction);
+				$event->call();
+				if($event->isCancelled()){
+					return;
+				}
+			}
+
+			$transaction->apply();
 			$this->entity->flagForDespawn();
 		}
 	}

@@ -26,6 +26,7 @@ namespace IvanCraft623\MobPlugin\pattern;
 use IvanCraft623\MobPlugin\entity\boss\Wither;
 use IvanCraft623\MobPlugin\entity\golem\IronGolem;
 use IvanCraft623\MobPlugin\entity\golem\SnowGolem;
+use IvanCraft623\MobPlugin\event\MobBuildEvent;
 use IvanCraft623\MobPlugin\event\MobSpawnCause;
 use IvanCraft623\MobPlugin\event\MobSpawnEvent;
 
@@ -62,8 +63,16 @@ final class BlockPatternFactory {
 			->where('*', $isAir)
 			->where('#', static fn(Block $block) => $block->getTypeId() === BlockTypeIds::IRON)
 			->trigger($isPumpkin)
-			->onMatch(static function(BlockPatternMatch $match, Block $placedBlock, ?Living $owner) {
+			->onMatch(static function(BlockPatternMatch $match, Block $placedBlock, ?Living $owner) : bool {
 				$world = $placedBlock->getPosition()->getWorld();
+
+				if(MobBuildEvent::hasHandlers()){
+					$event = new MobBuildEvent(IronGolem::class, $placedBlock->getPosition(), $match->createClearTransaction($world), $owner);
+					$event->call();
+					if($event->isCancelled()){
+						return false;
+					}
+				}
 
 				$match->clear($world);
 
@@ -76,6 +85,8 @@ final class BlockPatternFactory {
 				$golem->setOwningEntity($owner);
 				(new MobSpawnEvent($golem, MobSpawnCause::BUILT))->call();
 				$golem->spawnToAll();
+
+				return true;
 			})
 			->build()
 		);
@@ -89,8 +100,16 @@ final class BlockPatternFactory {
 			->where('O', $isPumpkin)
 			->where('#', static fn(Block $block) => $block->getTypeId() === BlockTypeIds::SNOW)
 			->trigger($isPumpkin)
-			->onMatch(static function(BlockPatternMatch $match, Block $placedBlock, ?Living $owner) {
+			->onMatch(static function(BlockPatternMatch $match, Block $placedBlock, ?Living $owner) : bool {
 				$world = $placedBlock->getPosition()->getWorld();
+
+				if(MobBuildEvent::hasHandlers()){
+					$event = new MobBuildEvent(SnowGolem::class, $placedBlock->getPosition(), $match->createClearTransaction($world), $owner);
+					$event->call();
+					if($event->isCancelled()){
+						return false;
+					}
+				}
 
 				$match->clear($world);
 
@@ -103,6 +122,8 @@ final class BlockPatternFactory {
 				$golem->setOwningEntity($owner);
 				(new MobSpawnEvent($golem, MobSpawnCause::BUILT))->call();
 				$golem->spawnToAll();
+
+				return true;
 			})
 			->build()
 		);
@@ -124,8 +145,16 @@ final class BlockPatternFactory {
 			)
 			->where('*', $isAir)
 			->trigger($isWitherSkull)
-			->onMatch(static function(BlockPatternMatch $match, Block $placedBlock, ?Living $owner) {
+			->onMatch(static function(BlockPatternMatch $match, Block $placedBlock, ?Living $owner) : bool {
 				$world = $placedBlock->getPosition()->getWorld();
+
+				if(MobBuildEvent::hasHandlers()){
+					$event = new MobBuildEvent(Wither::class, $placedBlock->getPosition(), $match->createClearTransaction($world), $owner);
+					$event->call();
+					if($event->isCancelled()){
+						return false;
+					}
+				}
 
 				$match->clear($world);
 
@@ -138,6 +167,8 @@ final class BlockPatternFactory {
 				$wither->setOwningEntity($owner);
 				(new MobSpawnEvent($wither, MobSpawnCause::BUILT))->call();
 				$wither->spawnToAll();
+
+				return true;
 			})
 			->build()
 		);

@@ -28,9 +28,11 @@ use IvanCraft623\MobPlugin\block\TurtleEgg;
 use IvanCraft623\MobPlugin\entity\ai\goal\Goal;
 use IvanCraft623\MobPlugin\entity\ai\utils\NearestBlockFinder;
 use IvanCraft623\MobPlugin\entity\animal\Turtle;
+use IvanCraft623\MobPlugin\event\MobGriefEvent;
 use IvanCraft623\MobPlugin\sound\TurtleLayEggSound;
 use pocketmine\block\BlockTypeIds;
 use pocketmine\math\Vector3;
+use pocketmine\world\BlockTransaction;
 use pocketmine\world\particle\BlockBreakParticle;
 
 /**
@@ -132,7 +134,18 @@ final class LayEggGoal extends Goal{
 		$egg = ExtraVanillaBlocks::TURTLE_EGG()->setCount(
 			$this->turtle->getRandom()->nextRange(TurtleEgg::MIN_COUNT, TurtleEgg::MAX_COUNT)
 		);
-		$world->setBlock($position, $egg);
+		$transaction = new BlockTransaction($world);
+		$transaction->addBlock($position, $egg);
+		if(MobGriefEvent::hasHandlers()){
+			$event = new MobGriefEvent($this->turtle, $transaction);
+			$event->call();
+			if($event->isCancelled()){
+				$this->turtle->finishLayingEgg();
+				return;
+			}
+		}
+
+		$transaction->apply();
 		$world->addSound($position->add(0.5, 0.5, 0.5), new TurtleLayEggSound());
 
 		$this->turtle->finishLayingEgg();

@@ -25,11 +25,13 @@ namespace IvanCraft623\MobPlugin\entity\ai\goal\enderman;
 
 use IvanCraft623\MobPlugin\entity\ai\goal\Goal;
 use IvanCraft623\MobPlugin\entity\monster\Enderman;
-
+use IvanCraft623\MobPlugin\event\MobGriefEvent;
 use pocketmine\block\BlockTypeIds;
+
 use pocketmine\block\VanillaBlocks;
 use pocketmine\math\Vector3;
 use pocketmine\math\VoxelRayTrace;
+use pocketmine\world\BlockTransaction;
 use function floor;
 
 class TakeBlockGoal extends Goal {
@@ -76,7 +78,17 @@ class TakeBlockGoal extends Goal {
 			}
 		}
 
-		$world->setBlock($targetPos, VanillaBlocks::AIR());
+		$transaction = new BlockTransaction($world);
+		$transaction->addBlock($targetPos, VanillaBlocks::AIR());
+		if(MobGriefEvent::hasHandlers()){
+			$event = new MobGriefEvent($this->entity, $transaction);
+			$event->call();
+			if($event->isCancelled()){
+				return;
+			}
+		}
+
+		$transaction->apply();
 		$this->entity->setCarriedBlock($targetBlock);
 	}
 }

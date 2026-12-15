@@ -25,7 +25,9 @@ namespace IvanCraft623\MobPlugin\entity\ai\goal;
 
 use IvanCraft623\MobPlugin\entity\ai\utils\BlockMatcher;
 use IvanCraft623\MobPlugin\entity\PathfinderMob;
+use IvanCraft623\MobPlugin\event\MobGriefEvent;
 use pocketmine\block\Block;
+use pocketmine\world\BlockTransaction;
 use function array_map;
 
 /**
@@ -123,10 +125,20 @@ class RaidGardenGoal extends MoveToBlockGoal {
 		$world = $this->entity->getWorld();
 		$block = $world->getBlock($targetPosition);
 		$eaten = $this->getEaten($block);
-		if ($eaten !== null) {
-			$world->setBlock($targetPosition, $eaten);
-		}
 		$this->finished = true;
+		if ($eaten !== null) {
+			$transaction = new BlockTransaction($world);
+			$transaction->addBlock($targetPosition, $eaten);
+			if(MobGriefEvent::hasHandlers()){
+				$event = new MobGriefEvent($this->entity, $transaction);
+				$event->call();
+				if($event->isCancelled()){
+					return;
+				}
+			}
+
+			$transaction->apply();
+		}
 	}
 
 	/**
