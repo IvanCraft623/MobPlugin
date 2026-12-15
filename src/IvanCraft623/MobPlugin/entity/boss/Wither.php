@@ -47,13 +47,14 @@ use IvanCraft623\MobPlugin\entity\Powerable;
 use IvanCraft623\MobPlugin\entity\projectile\DangerousWitherSkull;
 use IvanCraft623\MobPlugin\entity\projectile\WitherSkull;
 use IvanCraft623\MobPlugin\entity\RangedAttackMob;
+use IvanCraft623\MobPlugin\event\MobGriefEvent;
 use IvanCraft623\MobPlugin\item\ExtraVanillaItems;
 use IvanCraft623\MobPlugin\loot\VanillaLootTables;
 use IvanCraft623\MobPlugin\sound\DeathSound;
 use IvanCraft623\MobPlugin\sound\EntityBreakBlockSound;
 use IvanCraft623\MobPlugin\sound\EntityShootSound;
-
 use pocketmine\block\BlockTypeIds;
+
 use pocketmine\block\VanillaBlocks;
 use pocketmine\entity\effect\EffectInstance;
 use pocketmine\entity\effect\InstantEffect;
@@ -82,6 +83,7 @@ use pocketmine\network\mcpe\protocol\types\entity\EntityMetadataProperties;
 use pocketmine\player\Player;
 use pocketmine\utils\Binary;
 use pocketmine\utils\Utils as PMUtils;
+use pocketmine\world\BlockTransaction;
 use pocketmine\world\Explosion;
 use pocketmine\world\sound\BowShootSound;
 use pocketmine\world\World;
@@ -727,8 +729,6 @@ class Wither extends Monster implements Boss, Explosive, Powerable, RangedAttack
 
 	public function breakBlocksAround() : void {
 		// bedrock wither destroys a 4×4×6 area
-		$playBreakSound = false;
-
 		$width = (int) floor($this->size->getWidth()) + 1;
 		$height = (int) floor($this->size->getHeight()) + 1;
 
@@ -736,35 +736,49 @@ class Wither extends Monster implements Boss, Explosive, Powerable, RangedAttack
 		$pos = $this->location->floor();
 		$airBlock = VanillaBlocks::AIR();
 		$airItem = VanillaItems::AIR();
+		$transaction = new BlockTransaction($world);
+		$broken = [];
 		for ($dx = -$width + 1; $dx <= $width; $dx++) {
 			for ($dz = -$width + 1; $dz <= $width; $dz++) {
 				for ($dy = -1; $dy <= $height; $dy++) {
 					$p = $pos->add($dx, $dy, $dz);
 					$b = $world->getBlock($p);
-					if ($b->getTypeId() === BlockTypeIds::AIR) {
+					if ($b->getTypeId() === BlockTypeIds::AIR || !$b->getBreakInfo()->isBreakable()) {
 						continue;
 					}
 
-					$breakInfo = $b->getBreakInfo();
-					if (!$breakInfo->isBreakable()) {
-						continue;
-					}
-
-					$world->setBlock($p, $airBlock);
-					foreach (($breakInfo->isExplosionHarvestable() ?
-						$b->getDropsForCompatibleTool($airItem) :
-						$b->getDrops($airItem)
-					) as $drop) {
-						$world->dropItem($p, $drop);
-					}
-					$playBreakSound = true;
+					$transaction->addBlock($p, $airBlock);
+					$broken[] = [$p, $b];
 				}
 			}
 		}
 
-		if ($playBreakSound) {
-			$this->broadcastSound(new EntityBreakBlockSound($this));
+		if (count($broken) === 0) {
+			return;
 		}
+
+		if(MobGriefEvent::hasHandlers()){
+			$event = new MobGriefEvent($this, $transaction);
+			$event->call();
+			if($event->isCancelled()){
+				return;
+			}
+		}
+
+		if (!$transaction->apply()) {
+			return;
+		}
+
+		foreach ($broken as [$p, $b]) {
+			foreach (($b->getBreakInfo()->isExplosionHarvestable() ?
+				$b->getDropsForCompatibleTool($airItem) :
+				$b->getDrops($airItem)
+			) as $drop) {
+				$world->dropItem($p, $drop);
+			}
+		}
+
+		$this->broadcastSound(new EntityBreakBlockSound($this));
 	}
 
 	public function performRangedAttack(Entity $target, float $force) : void{

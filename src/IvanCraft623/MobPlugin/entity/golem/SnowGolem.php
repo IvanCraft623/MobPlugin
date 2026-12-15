@@ -32,13 +32,14 @@ use IvanCraft623\MobPlugin\entity\ai\goal\WaterAvoidingRandomStrollGoal;
 use IvanCraft623\MobPlugin\entity\monster\Enemy;
 use IvanCraft623\MobPlugin\entity\RangedAttackMob;
 use IvanCraft623\MobPlugin\entity\Shearable;
+use IvanCraft623\MobPlugin\event\MobGriefEvent;
 use IvanCraft623\MobPlugin\item\ExtraVanillaItems;
 use IvanCraft623\MobPlugin\loot\VanillaLootTables;
 use IvanCraft623\MobPlugin\sound\EntityShootSound;
 use IvanCraft623\MobPlugin\sound\ShearSound;
 use IvanCraft623\MobPlugin\utils\Utils;
-
 use pocketmine\block\Block;
+
 use pocketmine\block\BlockTypeIds;
 use pocketmine\block\VanillaBlocks;
 use pocketmine\block\WaterCauldron;
@@ -59,6 +60,7 @@ use pocketmine\network\mcpe\protocol\types\entity\EntityIds;
 use pocketmine\network\mcpe\protocol\types\entity\EntityMetadataCollection;
 use pocketmine\network\mcpe\protocol\types\entity\EntityMetadataFlags;
 use pocketmine\player\Player;
+use pocketmine\world\BlockTransaction;
 
 use function floor;
 use function sqrt;
@@ -177,7 +179,17 @@ class SnowGolem extends Golem implements RangedAttackMob, Shearable{
 			if (($blockAt = $world->getBlockAt($x, $y, $z))->getTypeId() === BlockTypeIds::AIR && //TODO: snow logging!
 				$blockAt->getSide(Facing::DOWN)->isFullCube()
 			) {
-				$world->setBlockAt($x, $y, $z, VanillaBlocks::SNOW_LAYER());
+				$transaction = new BlockTransaction($world);
+				$transaction->addBlockAt($x, $y, $z, VanillaBlocks::SNOW_LAYER());
+				if(MobGriefEvent::hasHandlers()){
+					$event = new MobGriefEvent($this, $transaction);
+					$event->call();
+					if($event->isCancelled()){
+						continue;
+					}
+				}
+
+				$transaction->apply();
 			}
 		}
 	}
