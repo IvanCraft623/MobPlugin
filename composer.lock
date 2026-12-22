@@ -373,12 +373,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/IvanCraft623/Pahtfinder.git",
-                "reference": "55d9d6c6791c101ae4d0347ce6a3cf11bf56bf40"
+                "reference": "0f3b2fb11000de0a01438b4ac2d0e10b98da464d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/IvanCraft623/Pahtfinder/zipball/55d9d6c6791c101ae4d0347ce6a3cf11bf56bf40",
-                "reference": "55d9d6c6791c101ae4d0347ce6a3cf11bf56bf40",
+                "url": "https://api.github.com/repos/IvanCraft623/Pahtfinder/zipball/0f3b2fb11000de0a01438b4ac2d0e10b98da464d",
+                "reference": "0f3b2fb11000de0a01438b4ac2d0e10b98da464d",
                 "shasum": ""
             },
             "require": {
@@ -421,7 +421,7 @@
                 "source": "https://github.com/IvanCraft623/Pahtfinder/tree/main",
                 "issues": "https://github.com/IvanCraft623/Pahtfinder/issues"
             },
-            "time": "2026-11-06T23:19:12+00:00"
+            "time": "2026-12-22T07:05:18+00:00"
         },
         {
             "name": "kostamax27/loottable",
