@@ -60,14 +60,14 @@ final class SpawnSelectorTest extends TestCase{
 			self::rules("minecraft:capped", "full", 1000),
 			self::rules("minecraft:free", "free", 1),
 		]);
-		$ctx = new StubContext(population: PopulationCounts::of([SpawnBand::SURFACE->value => ["full" => 2]]));
+		$ctx = new StubContext(population: PopulationCounts::fromCounts([SpawnBand::SURFACE->value => ["full" => 2]]));
 
 		self::assertSame("minecraft:free", self::selector()->select($ctx, $candidates)?->rules->getIdentifier());
 	}
 
 	public function testRoomIsWhatTheCategoryCapLeaves() : void{
 		$candidates = self::candidates([self::rules("minecraft:mob", "m", 1)]);
-		$ctx = new StubContext(population: PopulationCounts::of([SpawnBand::SURFACE->value => ["m" => 3]]));
+		$ctx = new StubContext(population: PopulationCounts::fromCounts([SpawnBand::SURFACE->value => ["m" => 3]]));
 
 		self::assertSame(1, self::selector()->select($ctx, $candidates)?->room); // 4 - 3
 	}
@@ -75,10 +75,10 @@ final class SpawnSelectorTest extends TestCase{
 	public function testDensityLimitTrimsTheRoom() : void{
 		$candidates = self::candidates([new SpawnRules("minecraft:mob", "free", [new SpawnRuleGroup([], surfaceDensityLimit: 5)], self::factory(), new EntitySizeInfo(1.0, 1.0))]);
 
-		$under = new StubContext(population: PopulationCounts::of([], [SpawnBand::SURFACE->value => ["minecraft:mob" => 3]]));
+		$under = new StubContext(population: PopulationCounts::fromCounts([], [SpawnBand::SURFACE->value => ["minecraft:mob" => 3]]));
 		self::assertSame(2, self::selector()->select($under, $candidates)?->room); // 5 - 3, well under the category's 100
 
-		$atLimit = new StubContext(population: PopulationCounts::of([], [SpawnBand::SURFACE->value => ["minecraft:mob" => 5]]));
+		$atLimit = new StubContext(population: PopulationCounts::fromCounts([], [SpawnBand::SURFACE->value => ["minecraft:mob" => 5]]));
 		self::assertNull(self::selector()->select($atLimit, $candidates));
 	}
 
