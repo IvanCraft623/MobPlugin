@@ -41,7 +41,7 @@ class MagmaCube extends Slime {
 		return "Magma Cube";
 	}
 
-	protected function getSizeInfoOf(SlimeType $type) : EntitySizeInfo{
+	protected function createSizeInfo(SlimeType $type) : EntitySizeInfo{
 		return match($type){
 			SlimeType::SMALL => new EntitySizeInfo(VanillaEntitySizes::MAGMA_CUBE_SLIME_SMALL_HEIGHT, VanillaEntitySizes::MAGMA_CUBE_SLIME_SMALL_WIDTH),
 			SlimeType::MEDIUM => new EntitySizeInfo(VanillaEntitySizes::MAGMA_CUBE_SLIME_MEDIUM_HEIGHT, VanillaEntitySizes::MAGMA_CUBE_SLIME_MEDIUM_WIDTH),

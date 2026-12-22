@@ -24,12 +24,12 @@ declare(strict_types=1);
 namespace IvanCraft623\MobPlugin\entity\ai\navigation;
 
 use Closure;
-use IvanCraft623\MobPlugin\libs\_06a707812b86fcae\IvanCraft623\Pathfinder\execution\PathSearch;
-use IvanCraft623\MobPlugin\libs\_06a707812b86fcae\IvanCraft623\Pathfinder\execution\SearchExecutor;
-use IvanCraft623\MobPlugin\libs\_06a707812b86fcae\IvanCraft623\Pathfinder\Path;
-use IvanCraft623\MobPlugin\libs\_06a707812b86fcae\IvanCraft623\Pathfinder\PathCursor;
-use IvanCraft623\MobPlugin\libs\_06a707812b86fcae\IvanCraft623\Pathfinder\PathInvalidation;
-use IvanCraft623\MobPlugin\libs\_06a707812b86fcae\IvanCraft623\Pathfinder\PathRepair;
+use IvanCraft623\MobPlugin\libs\_4b4e264d9dab3ed7\IvanCraft623\Pathfinder\execution\PathSearch;
+use IvanCraft623\MobPlugin\libs\_4b4e264d9dab3ed7\IvanCraft623\Pathfinder\execution\SearchExecutor;
+use IvanCraft623\MobPlugin\libs\_4b4e264d9dab3ed7\IvanCraft623\Pathfinder\Path;
+use IvanCraft623\MobPlugin\libs\_4b4e264d9dab3ed7\IvanCraft623\Pathfinder\PathCursor;
+use IvanCraft623\MobPlugin\libs\_4b4e264d9dab3ed7\IvanCraft623\Pathfinder\PathInvalidation;
+use IvanCraft623\MobPlugin\libs\_4b4e264d9dab3ed7\IvanCraft623\Pathfinder\PathRepair;
 use pocketmine\math\Vector3;
 use pocketmine\promise\Promise;
 use pocketmine\promise\PromiseResolver;

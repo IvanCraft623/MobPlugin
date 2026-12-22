@@ -40,7 +40,7 @@ final class PopulationCounts{
 	 * @phpstan-param array<int, array<string, int>> $categoryCounts   band value => category id => count
 	 * @phpstan-param array<int, array<string, int>> $identifierCounts band value => entity identifier => count
 	 */
-	public static function of(array $categoryCounts = [], array $identifierCounts = []) : self{
+	public static function fromCounts(array $categoryCounts = [], array $identifierCounts = []) : self{
 		$result = new self();
 		foreach($categoryCounts as $band => $counts){
 			foreach($counts as $id => $count){
