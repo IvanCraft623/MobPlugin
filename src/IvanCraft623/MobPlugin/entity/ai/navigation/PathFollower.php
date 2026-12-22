@@ -25,8 +25,8 @@ namespace IvanCraft623\MobPlugin\entity\ai\navigation;
 
 use IvanCraft623\MobPlugin\entity\ai\navigation\locomotion\Locomotion;
 use IvanCraft623\MobPlugin\entity\PathfinderMob;
-use IvanCraft623\MobPlugin\libs\_4b4e264d9dab3ed7\IvanCraft623\Pathfinder\PathCursor;
-use IvanCraft623\MobPlugin\libs\_4b4e264d9dab3ed7\IvanCraft623\Pathfinder\world\BlockGetter;
+use IvanCraft623\MobPlugin\libs\_117cd6d6f21640e9\IvanCraft623\Pathfinder\PathCursor;
+use IvanCraft623\MobPlugin\libs\_117cd6d6f21640e9\IvanCraft623\Pathfinder\world\BlockGetter;
 use pocketmine\math\Vector3;
 use function abs;
 

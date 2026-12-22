@@ -43,8 +43,8 @@ use IvanCraft623\MobPlugin\spawning\event\VanillaSpawnEvents;
 use IvanCraft623\MobPlugin\spawning\NaturalSpawnerTask;
 use IvanCraft623\MobPlugin\spawning\parse\SpawnRulesParseException;
 use IvanCraft623\MobPlugin\spawning\SpawnRuleRegistry;
-use IvanCraft623\MobPlugin\libs\_4b4e264d9dab3ed7\IvanCraft623\Pathfinder\execution\AsyncSearchExecutor;
-use IvanCraft623\MobPlugin\libs\_4b4e264d9dab3ed7\IvanCraft623\Pathfinder\execution\SearchExecutor;
+use IvanCraft623\MobPlugin\libs\_117cd6d6f21640e9\IvanCraft623\Pathfinder\execution\AsyncSearchExecutor;
+use IvanCraft623\MobPlugin\libs\_117cd6d6f21640e9\IvanCraft623\Pathfinder\execution\SearchExecutor;
 
 use pocketmine\plugin\DisablePluginException;
 use pocketmine\plugin\PluginBase;
@@ -53,7 +53,7 @@ use pocketmine\utils\Random;
 use pocketmine\utils\SingletonTrait;
 use Symfony\Component\Filesystem\Path;
 
-use IvanCraft623\MobPlugin\libs\_4b4e264d9dab3ed7\xenialdan\apibossbar\API as BossBarAPI;
+use IvanCraft623\MobPlugin\libs\_117cd6d6f21640e9\xenialdan\apibossbar\API as BossBarAPI;
 
 use function mt_rand;
 
