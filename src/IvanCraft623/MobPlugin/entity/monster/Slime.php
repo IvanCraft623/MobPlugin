@@ -72,10 +72,10 @@ class Slime extends Mob implements Enemy {
 	protected Closure $attackableValidator;
 
 	protected function getInitialSizeInfo() : EntitySizeInfo{
-		return $this->getSizeInfoOf($this->type ?? SlimeType::LARGE);
+		return $this->createSizeInfo($this->type ?? SlimeType::LARGE);
 	}
 
-	protected function getSizeInfoOf(SlimeType $type) : EntitySizeInfo{
+	protected function createSizeInfo(SlimeType $type) : EntitySizeInfo{
 		return match($type){
 			SlimeType::SMALL => new EntitySizeInfo(VanillaEntitySizes::SLIME_SMALL_HEIGHT, VanillaEntitySizes::SLIME_SMALL_WIDTH),
 			SlimeType::MEDIUM => new EntitySizeInfo(VanillaEntitySizes::SLIME_MEDIUM_HEIGHT, VanillaEntitySizes::SLIME_MEDIUM_WIDTH),
